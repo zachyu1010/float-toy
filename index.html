@@ -1,5 +1,5 @@
 <meta charset="utf8">
-<title>Float Toy</title>
+<title>Float Toy: Explore Floating-Point Formats</title>
 <style>
   body {
     margin: 50px;
@@ -240,11 +240,18 @@
 <body>
   <div class="layout">
   <main class="toy-content">
-  <h1>Float Toy</h1>
+  <h1>Float Toy: Explore Floating-Point Formats</h1>
   <p>
-    Click on a cell below to toggle bit values, or edit the hex or decimal values directly.
-    Use this to build intuition for the IEEE floating-point format.
-    See Wikipedia for details on the <a href="https://en.wikipedia.org/wiki/Half-precision_floating-point_format">half-precision</a>, <a href="https://en.wikipedia.org/wiki/Single-precision_floating-point_format">single-precision</a> and <a href="https://en.wikipedia.org/wiki/Double-precision_floating-point_format">double-precision</a> floating-point formats.
+    Click a bit to toggle it, or edit a hexadecimal or decimal value directly. Press Enter or leave the field to see the rounded value.
+    Explore how sign, exponent, and fraction bits determine the range and precision of IEEE 754 and FP8 formats.
+    Use the checkboxes to choose formats and the ? buttons to view their encoding rules.
+  </p>
+  <p>
+    Learn more about IEEE 754 <a href="https://en.wikipedia.org/wiki/Half-precision_floating-point_format">half precision (16-bit)</a>,
+    <a href="https://en.wikipedia.org/wiki/Single-precision_floating-point_format">single precision (32-bit)</a>, and
+    <a href="https://en.wikipedia.org/wiki/Double-precision_floating-point_format">double precision (64-bit)</a> on Wikipedia,
+    and FP8 <a href="https://onnx.ai/onnx/technical/float8.html#e4m3fn-and-e5m2">E4M3FN and E5M2</a> in the ONNX documentation.
+    This toy also includes an IEEE-style E4M3 variant with infinity for comparison; E4M3FN has no infinity encoding.
   </p>
 
   <section class="format-section" data-format="half">
