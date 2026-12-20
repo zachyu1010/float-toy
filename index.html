@@ -251,6 +251,8 @@
     <a href="https://en.wikipedia.org/wiki/Single-precision_floating-point_format">single precision (32-bit)</a>, and
     <a href="https://en.wikipedia.org/wiki/Double-precision_floating-point_format">double precision (64-bit)</a> on Wikipedia,
     and FP8 <a href="https://onnx.ai/onnx/technical/float8.html#e4m3fn-and-e5m2">E4M3FN and E5M2</a> in the ONNX documentation.
+    Explore unsigned scale formats <a href="https://onnx.ai/onnx/technical/float8.html#e8m0">E8M0 (MX)</a> and
+    <a href="https://hifloat.gccorg.com/docs/zh/hifloat4/white_paper/hifloat4_format_for_language_model_inference.html#scaling-metadata">E6M2 (HiFloat4)</a>, which have no sign bit, zero, or infinity encoding.
     This toy also includes an IEEE-style E4M3 variant with infinity for comparison; E4M3FN has no infinity encoding.
   </p>
 
@@ -361,6 +363,41 @@
     </tr>
   </table>
   </section>
+  <section class="format-section" data-format="e8m0">
+  <h2>8-bit (FP8 E8M0) <span class="format-info"><button type="button" aria-label="Show 8-bit FP8 E8M0 format specification">?</button><span class="format-tooltip" role="tooltip"><strong>8-bit FP8 E8M0, MX scale</strong><br>Unsigned: no sign or fraction bits. Exponent: 8 bits (bias 127).<br>Codes 0–254 represent 2<sup>code−127</sup>, from 2<sup>−127</sup> to 2<sup>127</sup>. Code 0xFF is NaN. No zero, subnormals, or infinity.<br>This toy rounds positive inputs up to the next representable power of two and saturates at the finite limits. Zero becomes 2<sup>−127</sup>; positive infinity becomes 2<sup>127</sup>. Negative inputs and NaN become NaN.</span></span></h2>
+  <table>
+    <tr>
+      <td><span id="inputE8M0" class="input"></span></td>
+      <td class="zerox-col"><span class="zerox">&nbsp;&nbsp;=&nbsp;&nbsp;0x</span></td>
+      <td class="output-col"><input id="hexE8M0" class="output"></td>
+    </tr>
+  </table>
+  <table>
+    <tr>
+      <td><span id="helpE8M0" class="help"></span></td>
+      <td>&nbsp;&nbsp;=&nbsp;&nbsp;</td>
+      <td class="hex-col"><input id="outputE8M0" class="output"></td>
+    </tr>
+  </table>
+  </section>
+
+  <section class="format-section" data-format="e6m2">
+  <h2>8-bit (FP8 E6M2) <span class="format-info"><button type="button" aria-label="Show 8-bit FP8 E6M2 format specification">?</button><span class="format-tooltip" role="tooltip"><strong>8-bit FP8 E6M2, HiFloat4 scale</strong><br>Unsigned: no sign bit. Exponent: 6 bits (bias 48). Fraction: 2 bits.<br>Value: 1.fraction × 2<sup>exponent−48</sup>, including exponent 0. Code 0xFF is NaN. No zero, subnormals, or infinity.<br>Finite range: 2<sup>−48</sup> to 1.5 × 2<sup>15</sup> = 49152.<br>This toy rounds to nearest, ties to even, and saturates nonnegative inputs at the finite limits. Zero becomes 2<sup>−48</sup>; positive infinity becomes 49152. Negative inputs and NaN become NaN.</span></span></h2>
+  <table>
+    <tr>
+      <td><span id="inputE6M2" class="input"></span></td>
+      <td class="zerox-col"><span class="zerox">&nbsp;&nbsp;=&nbsp;&nbsp;0x</span></td>
+      <td class="output-col"><input id="hexE6M2" class="output"></td>
+    </tr>
+  </table>
+  <table>
+    <tr>
+      <td><span id="helpE6M2" class="help"></span></td>
+      <td>&nbsp;&nbsp;=&nbsp;&nbsp;</td>
+      <td class="hex-col"><input id="outputE6M2" class="output"></td>
+    </tr>
+  </table>
+  </section>
   </main>
 
   <aside class="sidebar" aria-label="Interested in">
@@ -372,6 +409,8 @@
     <label class="format-choice"><input type="checkbox" data-format-toggle="e4m3" checked><span>8-bit (FP8 E4M3)</span></label>
     <label class="format-choice"><input type="checkbox" data-format-toggle="e4m3fn" checked><span>8-bit (FP8 E4M3FN)</span></label>
     <label class="format-choice"><input type="checkbox" data-format-toggle="e5m2" checked><span>8-bit (FP8 E5M2)</span></label>
+    <label class="format-choice"><input type="checkbox" data-format-toggle="e8m0" checked><span>8-bit (FP8 E8M0)</span></label>
+    <label class="format-choice"><input type="checkbox" data-format-toggle="e6m2" checked><span>8-bit (FP8 E6M2)</span></label>
   </aside>
   </div>
 </body>
@@ -384,6 +423,7 @@ const {Float16Array} = float16;
   function load(array, exponentBits, input, output, help, hex, format) {
     var bytes = new Uint8Array(array.buffer);
     var hexLength = bytes.length;
+    var signBits = format && format.signBits === 0 ? 0 : 1;
     var readValue = format && format.read ? format.read : function () { return array[0]; };
     var writeValue = format && format.write ? format.write : function (value) { array[0] = value; };
     var roundValue = format && format.round ? format.round : function (value) {
@@ -463,8 +503,8 @@ const {Float16Array} = float16;
       for (var j = 0; j < 8; j++) {
         var index = i * 8 + j;
         var className =
-          index === 0 ? 'sign' :
-            index < 1 + exponentBits ? 'exponent' :
+          index < signBits ? 'sign' :
+            index < signBits + exponentBits ? 'exponent' :
               'fraction';
         html += '<td data-index="' + index + '" class="' + className + '">0</td>';
       }
@@ -640,8 +680,8 @@ const {Float16Array} = float16;
       }
 
       help.innerHTML =
-        '<span class="sign">' + (sign ? -1 : 1) + '</span>' +
-        '&nbsp;&nbsp;&times;&nbsp;&nbsp;' +
+        (signBits ? '<span class="sign">' + (sign ? -1 : 1) + '</span>' +
+        '&nbsp;&nbsp;&times;&nbsp;&nbsp;' : '') +
         '<span class="exponent">2<sup>' + exponent + '</sup></span>' +
         '&nbsp;&nbsp;&times;&nbsp;&nbsp;' +
         '<span class="fraction">' + reduceNumber(fraction) + '</span>';
@@ -753,12 +793,63 @@ const {Float16Array} = float16;
     return format;
   }
 
+  // Unsigned MX E8M0 and HiFloat4 E6M2 scale encodings. Every code below
+  // 0xFF is normal, including code zero; 0xFF is the sole NaN encoding.
+  function createFP8Scale(fractionBits, bias, roundUp) {
+    var bytes = new Uint8Array(1);
+    var fractionScale = 1 << fractionBits;
+
+    function decode(code) {
+      if (code === 0xFF) return NaN;
+      return (1 + (code & (fractionScale - 1)) / fractionScale) *
+        Math.pow(2, (code >> fractionBits) - bias);
+    }
+
+    function encode(value) {
+      value = Number(value);
+      if (Number.isNaN(value) || value < 0) return 0xFF;
+      if (value <= decode(0)) return 0;
+      if (value >= decode(0xFE)) return 0xFE;
+      // Find the two enclosing values before rounding. This also avoids
+      // logarithm rounding errors immediately above exact powers of two.
+      for (var upperCode = 1; upperCode <= 0xFE; upperCode++) {
+        var upper = decode(upperCode);
+        if (value > upper) continue;
+        if (roundUp) return upperCode;
+        var lower = decode(upperCode - 1);
+        var midpoint = (lower + upper) / 2;
+        if (value < midpoint) return upperCode - 1;
+        if (value > midpoint) return upperCode;
+        return upperCode & 1 ? upperCode - 1 : upperCode;
+      }
+    }
+
+    return {
+      buffer: bytes.buffer,
+      signBits: 0,
+      read: function () { return decode(bytes[0]); },
+      write: function (value) { bytes[0] = encode(value); },
+      round: function (value) { return decode(encode(value)); },
+      describe: function (rawBytes) {
+        return {
+          sign: 0,
+          exponent: (rawBytes[0] >> fractionBits) - bias,
+          fraction: 1 + (rawBytes[0] & (fractionScale - 1)) / fractionScale
+        };
+      }
+    };
+  }
+
   var fp8E4M3 = createFP8(4, 3, 7, true);
   fp8E4M3.write(Math.PI);
   var fp8E4M3FN = createFP8(4, 3, 7, false);
   fp8E4M3FN.write(Math.PI);
   var fp8E5M2 = createFP8(5, 2, 15, true);
   fp8E5M2.write(Math.PI);
+  var fp8E8M0 = createFP8Scale(0, 127, true);
+  fp8E8M0.write(Math.PI);
+  var fp8E6M2 = createFP8Scale(2, 48, false);
+  fp8E6M2.write(Math.PI);
 
   load(new Float16Array([Math.PI]), 5, document.getElementById('input16'), document.getElementById('output16'), document.getElementById('help16'), document.getElementById('hex16'));
   load(new Float32Array([Math.PI]), 8, document.getElementById('input32'), document.getElementById('output32'), document.getElementById('help32'), document.getElementById('hex32'));
@@ -766,6 +857,8 @@ const {Float16Array} = float16;
   load(fp8E4M3, 4, document.getElementById('inputE4M3'), document.getElementById('outputE4M3'), document.getElementById('helpE4M3'), document.getElementById('hexE4M3'), fp8E4M3);
   load(fp8E4M3FN, 4, document.getElementById('inputE4M3FN'), document.getElementById('outputE4M3FN'), document.getElementById('helpE4M3FN'), document.getElementById('hexE4M3FN'), fp8E4M3FN);
   load(fp8E5M2, 5, document.getElementById('inputE5M2'), document.getElementById('outputE5M2'), document.getElementById('helpE5M2'), document.getElementById('hexE5M2'), fp8E5M2);
+  load(fp8E8M0, 8, document.getElementById('inputE8M0'), document.getElementById('outputE8M0'), document.getElementById('helpE8M0'), document.getElementById('hexE8M0'), fp8E8M0);
+  load(fp8E6M2, 6, document.getElementById('inputE6M2'), document.getElementById('outputE6M2'), document.getElementById('helpE6M2'), document.getElementById('hexE6M2'), fp8E6M2);
 
   document.querySelectorAll('[data-format-toggle]').forEach(function (toggle) {
     toggle.addEventListener('change', function () {
