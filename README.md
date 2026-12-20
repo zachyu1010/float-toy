@@ -1,6 +1,9 @@
 # Float Toy
 
-Visit [http://evanw.github.io/float-toy/](http://evanw.github.io/float-toy/) to play around.
+Visit [zachyu1010/float-toy](https://github.com/zachyu1010/float-toy) for this project's source code.
+
+This project is based on the original [Float Toy by Evan Wallace](https://github.com/evanw/float-toy), with additional floating-point formats and interface improvements.
+
 Use this to build intuition for IEEE 754, BF16, TF32, FP8, and FP4 floating-point formats.
 The toy includes 16-bit half, 32-bit float, 64-bit double, BF16, TF32, IEEE-style 8-bit FP8 E4M3 and E5M2 formats, NVIDIA-style FP8 E4M3FN, unsigned FP8 E8M0 and E6M2 scale formats, and NVIDIA-style FP4 E2M1.
 
