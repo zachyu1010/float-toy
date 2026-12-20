@@ -243,7 +243,7 @@
   <h1>Float Toy: Explore Floating-Point Formats</h1>
   <p>
     Click a bit to toggle it, or edit a hexadecimal or decimal value directly. Press Enter or leave the field to see the rounded value.
-    Explore how sign, exponent, and fraction bits determine the range and precision of IEEE 754 and FP8 formats.
+    Explore how sign, exponent, and fraction bits determine the range and precision of IEEE 754, BF16, TF32, FP8, and FP4 formats.
     Use the checkboxes to choose formats and the ? buttons to view their encoding rules.
   </p>
   <p>
@@ -253,6 +253,9 @@
     and FP8 <a href="https://onnx.ai/onnx/technical/float8.html#e4m3fn-and-e5m2">E4M3FN and E5M2</a> in the ONNX documentation.
     Explore unsigned scale formats <a href="https://onnx.ai/onnx/technical/float8.html#e8m0">E8M0 (MX)</a> and
     <a href="https://hifloat.gccorg.com/docs/zh/hifloat4/white_paper/hifloat4_format_for_language_model_inference.html#scaling-metadata">E6M2 (HiFloat4)</a>, which have no sign bit, zero, or infinity encoding.
+    NVIDIA documents <a href="https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/struct____nv__bfloat16.html">BF16</a>,
+    <a href="https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/struct____nv__tf32.html">TF32</a>, and
+    <a href="https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/struct____nv__fp4__e2m1.html">FP4 E2M1</a> in its CUDA Math API reference.
     This toy also includes an IEEE-style E4M3 variant with infinity for comparison; E4M3FN has no infinity encoding.
   </p>
 
@@ -274,6 +277,24 @@
   </table>
   </section>
 
+  <section class="format-section" data-format="bf16">
+  <h2>16-bit (BF16) <span class="format-info"><button type="button" aria-label="Show 16-bit (BF16) format specification">?</button><span class="format-tooltip" role="tooltip"><strong>16-bit brain floating point (BF16)</strong><br>Sign: 1 bit. Exponent: 8 bits (bias 127). Fraction: 7 bits.<br>Normal: exponents 1–254, value ±1.fraction × 2<sup>exponent−127</sup>. Exponent 0 encodes zero and subnormals, down to 2<sup>−133</sup>.<br>Exponent 255 with fraction 0 is infinity; a nonzero fraction is NaN.<br>This toy rounds directly to nearest, ties to even, with gradual underflow and signed infinity on overflow.</span></span></h2>
+  <table>
+    <tr>
+      <td><span id="inputBF16" class="input"></span></td>
+      <td class="zerox-col"><span class="zerox">&nbsp;&nbsp;=&nbsp;&nbsp;0x</span></td>
+      <td class="output-col"><input id="hexBF16" class="output"></td>
+    </tr>
+  </table>
+  <table>
+    <tr>
+      <td><span id="helpBF16" class="help"></span></td>
+      <td>&nbsp;&nbsp;=&nbsp;&nbsp;</td>
+      <td class="hex-col"><input id="outputBF16" class="output"></td>
+    </tr>
+  </table>
+  </section>
+
   <section class="format-section" data-format="float">
   <h2>32-bit (float) <span class="format-info"><button type="button" aria-label="Show 32-bit single-precision format specification">?</button><span class="format-tooltip" role="tooltip"><strong>32-bit (float) IEEE 754</strong><br>Sign: 1 bit. Exponent: 8 bits (bias 127). Fraction: 23 bits.<br>Normal: exponent 1–254, value ±1.fraction × 2<sup>exponent−127</sup>.<br>Subnormal: exponent 0, value ±0.fraction × 2<sup>−126</sup>.<br>Infinity: exponent 255, fraction 0. NaN: exponent 255, fraction nonzero.</span></span></h2>
   <table>
@@ -288,6 +309,24 @@
       <td><span id="help32" class="help"></span></td>
       <td>&nbsp;&nbsp;=&nbsp;&nbsp;</td>
       <td class="hex-col"><input id="output32" class="output"></td>
+    </tr>
+  </table>
+  </section>
+
+  <section class="format-section" data-format="tf32">
+  <h2>19-bit (tf32) <span class="format-info"><button type="button" aria-label="Show 19-bit (tf32) format specification">?</button><span class="format-tooltip" role="tooltip"><strong>TensorFloat-32 (TF32)</strong><br>Sign: 1 bit. Exponent: 8 bits (bias 127). Fraction: 10 bits.<br>This toy shows 19 value bits in an illustrative FP32-aligned hex word. The low 13 bits are fixed to zero and omitted from the grid; CUDA does not specify a portable native storage layout.<br>Exponent 0 encodes zero and subnormals, down to 2<sup>−136</sup>. Exponent 255 with fraction 0 is infinity; a nonzero fraction is NaN.<br>This toy rounds directly to nearest, ties to even, preserving subnormals. It models values, not every Tensor Core instruction's rounding or flushing behavior.</span></span></h2>
+  <table>
+    <tr>
+      <td><span id="inputTF32" class="input"></span></td>
+      <td class="zerox-col"><span class="zerox">&nbsp;&nbsp;=&nbsp;&nbsp;0x</span></td>
+      <td class="output-col"><input id="hexTF32" class="output"></td>
+    </tr>
+  </table>
+  <table>
+    <tr>
+      <td><span id="helpTF32" class="help"></span></td>
+      <td>&nbsp;&nbsp;=&nbsp;&nbsp;</td>
+      <td class="hex-col"><input id="outputTF32" class="output"></td>
     </tr>
   </table>
   </section>
@@ -347,7 +386,7 @@
   </section>
 
   <section class="format-section" data-format="e5m2">
-  <h2>8-bit (FP8 E5M2) <span class="format-info"><button type="button" aria-label="Show 8-bit FP8 E5M2 format specification">?</button><span class="format-tooltip" role="tooltip"><strong>8-bit FP8 E5M2</strong><br>Sign: 1 bit. Exponent: 5 bits (bias 15). Fraction: 2 bits.<br>Exponent 0 encodes zero and subnormal values. Exponent 31 with fraction 0 is infinity; exponent 31 with a nonzero fraction is NaN.<br>Conversion rounds to nearest, ties to even. The maximum finite magnitude is 57344; magnitudes ≥61440 become signed infinity. Tiny values round to subnormals or signed zero.</span></span></h2>
+  <h2>8-bit (FP8 E5M2) <span class="format-info"><button type="button" aria-label="Show 8-bit FP8 E5M2 format specification">?</button><span class="format-tooltip" role="tooltip"><strong>8-bit FP8 E5M2, IEEE-style</strong><br>Sign: 1 bit. Exponent: 5 bits (bias 15). Fraction: 2 bits.<br>Exponent 0 encodes zero and subnormal values. Exponent 31 with fraction 0 is infinity; exponent 31 with a nonzero fraction is NaN.<br>Conversion rounds to nearest, ties to even. The maximum finite magnitude is 57344; magnitudes ≥61440 become signed infinity. Tiny values round to subnormals or signed zero.</span></span></h2>
   <table>
     <tr>
       <td><span id="inputE5M2" class="input"></span></td>
@@ -398,19 +437,40 @@
     </tr>
   </table>
   </section>
+  <section class="format-section" data-format="e2m1">
+  <h2>4-bit (FP4 E2M1) <span class="format-info"><button type="button" aria-label="Show 4-bit (FP4 E2M1) format specification">?</button><span class="format-tooltip" role="tooltip"><strong>4-bit FP4 E2M1, NVIDIA-style</strong><br>Sign: 1 bit. Exponent: 2 bits (bias 1). Fraction: 1 bit.<br>Magnitudes: 0, 0.5, 1, 1.5, 2, 3, 4, 6. Both signed zeros are supported. Exponent 0 encodes zero and the subnormal magnitude 0.5; exponent 3 is finite.<br>No infinity or NaN encoding. Conversion rounds to nearest, ties to even, and saturates overflow and infinity to ±6. NaN input becomes +6, following NVIDIA conversion rules.<br>One hex digit encodes one value; block scaling is not applied.</span></span></h2>
+  <table>
+    <tr>
+      <td><span id="inputE2M1" class="input"></span></td>
+      <td class="zerox-col"><span class="zerox">&nbsp;&nbsp;=&nbsp;&nbsp;0x</span></td>
+      <td class="output-col"><input id="hexE2M1" class="output"></td>
+    </tr>
+  </table>
+  <table>
+    <tr>
+      <td><span id="helpE2M1" class="help"></span></td>
+      <td>&nbsp;&nbsp;=&nbsp;&nbsp;</td>
+      <td class="hex-col"><input id="outputE2M1" class="output"></td>
+    </tr>
+  </table>
+  </section>
+
   </main>
 
   <aside class="sidebar" aria-label="Interested in">
     <h2>Interested in</h2>
     <p>Choose the floating-point formats to keep in view.</p>
     <label class="format-choice"><input type="checkbox" data-format-toggle="half" checked><span>16-bit (half)</span></label>
+    <label class="format-choice"><input type="checkbox" data-format-toggle="bf16" checked><span>16-bit (BF16)</span></label>
     <label class="format-choice"><input type="checkbox" data-format-toggle="float" checked><span>32-bit (float)</span></label>
+    <label class="format-choice"><input type="checkbox" data-format-toggle="tf32" checked><span>19-bit (tf32)</span></label>
     <label class="format-choice"><input type="checkbox" data-format-toggle="double" checked><span>64-bit (double)</span></label>
     <label class="format-choice"><input type="checkbox" data-format-toggle="e4m3" checked><span>8-bit (FP8 E4M3)</span></label>
     <label class="format-choice"><input type="checkbox" data-format-toggle="e4m3fn" checked><span>8-bit (FP8 E4M3FN)</span></label>
     <label class="format-choice"><input type="checkbox" data-format-toggle="e5m2" checked><span>8-bit (FP8 E5M2)</span></label>
     <label class="format-choice"><input type="checkbox" data-format-toggle="e8m0" checked><span>8-bit (FP8 E8M0)</span></label>
     <label class="format-choice"><input type="checkbox" data-format-toggle="e6m2" checked><span>8-bit (FP8 E6M2)</span></label>
+    <label class="format-choice"><input type="checkbox" data-format-toggle="e2m1" checked><span>4-bit (FP4 E2M1)</span></label>
   </aside>
   </div>
 </body>
@@ -423,6 +483,9 @@ const {Float16Array} = float16;
   function load(array, exponentBits, input, output, help, hex, format) {
     var bytes = new Uint8Array(array.buffer);
     var hexLength = bytes.length;
+    var bitLength = format && format.bitLength || bytes.length * 8;
+    var bitOffset = format && format.bitOffset || 0;
+    var hexDigits = Math.ceil((bitLength + bitOffset) / 4);
     var signBits = format && format.signBits === 0 ? 0 : 1;
     var readValue = format && format.read ? format.read : function () { return array[0]; };
     var writeValue = format && format.write ? format.write : function (value) { array[0] = value; };
@@ -486,35 +549,27 @@ const {Float16Array} = float16;
     var html = '<table>';
     // The bit numbers
     html += '<tr>';
-    for (var i = 0; i < bytes.length; i++) {
-      for (var j = 0; j < 8; j++) {
-        var index = (bytes.length - i) * 8 - j;
-        if (j > 3) {
-          html += '<td class="nibble">' + index + '</td>'
-        } else {
-          html += '<td class="dark nibble">' + index + '</td>'
-        }
-      }
+    for (var i = 0; i < bitLength; i++) {
+      var position = bitLength + bitOffset - i;
+      var className = ((position - 1) & 7) < 4 ? 'nibble' : 'dark nibble';
+      html += '<td class="' + className + '">' + position + '</td>';
     }
     html += '</tr>';
     // The bits
     html += '<tr>';
-    for (var i = 0; i < bytes.length; i++) {
-      for (var j = 0; j < 8; j++) {
-        var index = i * 8 + j;
-        var className =
-          index < signBits ? 'sign' :
-            index < signBits + exponentBits ? 'exponent' :
-              'fraction';
-        html += '<td data-index="' + index + '" class="' + className + '">0</td>';
-      }
+    for (var i = 0; i < bitLength; i++) {
+      var className =
+        i < signBits ? 'sign' :
+          i < signBits + exponentBits ? 'exponent' :
+            'fraction';
+      html += '<td data-index="' + i + '" class="' + className + '">0</td>';
     }
     html += '</tr></table>';
     input.innerHTML = html;
 
     // Grab elements
     var elements = [];
-    for (var i = 0; i < bytes.length * 8; i++) {
+    for (var i = 0; i < bitLength; i++) {
       (function (i) {
         var element = input.querySelector('[data-index="' + i + '"]');
         element.onmouseover = function () { this.classList.add('hover'); };
@@ -572,14 +627,18 @@ const {Float16Array} = float16;
       var validHexCharas = hex.value.split('').every(function (c) {
         return hexAlphabet.split('').lastIndexOf(c) !== -1;
       });
-      if (hex.value.length > (hexLength * 2) || validHexCharas === false) {
+      if (hex.value.length > hexDigits || validHexCharas === false) {
         hex.value = hex.value.slice(0, -1);
         return;
       }
 
-      var tmpBytes = toByteArray(hex.value);
+      // Custom bit widths use a numeric hex value, including a single FP4
+      // nibble and TF32's illustrative FP32-aligned storage word.
+      var customWidth = format && format.bitLength;
+      var tmpBytes = toByteArray(customWidth ? hex.value.padStart(hexLength * 2, '0') : hex.value);
       bytes.fill(0);
-      bytes.set(tmpBytes.reverse(), hexLength - tmpBytes.length);
+      bytes.set(tmpBytes.reverse(), customWidth ? 0 : hexLength - tmpBytes.length);
+      if (format && format.normalize) format.normalize();
       render();
     };
     hex.onblur = function () {
@@ -589,8 +648,9 @@ const {Float16Array} = float16;
     input.onmousedown = function (e) {
       if ('index' in e.target.dataset) {
         var index = e.target.dataset.index | 0;
-        var byteIndex = bytes.length - (index >> 3) - 1;
-        var byteMask = 1 << (7 - (index & 7));
+        var position = bitLength + bitOffset - index - 1;
+        var byteIndex = position >> 3;
+        var byteMask = 1 << (position & 7);
         var mouseDownValue = bytes[byteIndex] & byteMask ? 0 : 1;
         bytes[byteIndex] ^= byteMask;
         render();
@@ -598,8 +658,9 @@ const {Float16Array} = float16;
         document.onmousemove = function (e2) {
           if ('index' in e2.target.dataset) {
             var index = e2.target.dataset.index | 0;
-            var byteIndex = bytes.length - (index >> 3) - 1;
-            var byteMask = 1 << (7 - (index & 7));
+            var position = bitLength + bitOffset - index - 1;
+            var byteIndex = position >> 3;
+            var byteMask = 1 << (position & 7);
             bytes[byteIndex] = (bytes[byteIndex] & ~byteMask) | (byteMask * mouseDownValue);
             render();
           }
@@ -614,8 +675,9 @@ const {Float16Array} = float16;
 
     // Update loop
     function render() {
-      for (var i = 0; i < bytes.length * 8; i++) {
-        elements[i].textContent = ((bytes[bytes.length - (i >> 3) - 1] >> (7 - (i & 7))) & 1);
+      for (var i = 0; i < bitLength; i++) {
+        var position = bitLength + bitOffset - i - 1;
+        elements[i].textContent = (bytes[position >> 3] >> (position & 7)) & 1;
       }
 
       // Figure out exponent
@@ -690,7 +752,7 @@ const {Float16Array} = float16;
     function toHexString(byteArray) {
       return Array.from(byteArray, function (byte) {
         return ('0' + byte.toString(16).toUpperCase()).slice(-2);
-      }).join('')
+      }).join('').slice(-hexDigits);
     }
 
     function toByteArray(hexString) {
@@ -840,6 +902,96 @@ const {Float16Array} = float16;
     };
   }
 
+  // Direct binary64 conversion avoids double rounding through Float32.
+  // TF32 uses a pedagogical FP32-aligned word with 13 low zero bits;
+  // NVIDIA does not specify a portable native TF32 storage layout.
+  function createBinaryFormat(exponentBits, fractionBits, bias, finiteOnly, bitOffset) {
+    bitOffset = bitOffset || 0;
+    var bitLength = 1 + exponentBits + fractionBits;
+    var bytes = new Uint8Array(Math.ceil((bitLength + bitOffset) / 8));
+    var fractionScale = Math.pow(2, fractionBits);
+    var exponentMax = Math.pow(2, exponentBits) - 1;
+    var signMask = Math.pow(2, bitLength - 1);
+    var infinityCode = exponentMax * fractionScale;
+    var maxCode = finiteOnly ? signMask - 1 : infinityCode - 1;
+    var source = new DataView(new ArrayBuffer(8));
+
+    function readCode() {
+      var word = 0;
+      for (var i = bytes.length - 1; i >= 0; i--) word = word * 256 + bytes[i];
+      return Math.floor(word / Math.pow(2, bitOffset)) % Math.pow(2, bitLength);
+    }
+
+    function writeCode(code) {
+      var word = code * Math.pow(2, bitOffset);
+      for (var i = 0; i < bytes.length; i++) {
+        bytes[i] = word % 256;
+        word = Math.floor(word / 256);
+      }
+    }
+
+    function decode(code) {
+      var negative = code >= signMask;
+      var magnitudeCode = code % signMask;
+      var exponent = Math.floor(magnitudeCode / fractionScale);
+      var fraction = magnitudeCode % fractionScale;
+      var value;
+      if (!finiteOnly && exponent === exponentMax) {
+        value = fraction === 0 ? Infinity : NaN;
+      } else {
+        value = (exponent === 0 ? fraction / fractionScale : 1 + fraction / fractionScale) *
+          Math.pow(2, (exponent === 0 ? 1 : exponent) - bias);
+      }
+      return negative ? -value : value;
+    }
+
+    var maxFinite = decode(maxCode);
+    var minSubnormal = Math.pow(2, 1 - bias - fractionBits);
+    var overflowThreshold = maxFinite + Math.pow(2, exponentMax - 1 - bias - fractionBits) / 2;
+
+    function encode(value) {
+      value = Number(value);
+      // NVIDIA FP4 conversions map NaN to positive MAXNORM.
+      if (Number.isNaN(value)) return finiteOnly ? maxCode : infinityCode + fractionScale / 2;
+      var sign = value < 0 || Object.is(value, -0) ? signMask : 0;
+      var magnitude = Math.abs(value);
+      if (finiteOnly && magnitude >= maxFinite) return sign + maxCode;
+      if (!finiteOnly && magnitude >= overflowThreshold) return sign + infinityCode;
+      if (magnitude <= minSubnormal / 2) return sign;
+
+      source.setFloat64(0, magnitude);
+      var exponent = Math.max(1 - bias, ((source.getUint32(0) >>> 20) & 0x7FF) - 1023);
+      var scaled = magnitude / Math.pow(2, exponent - fractionBits);
+      var rounded = Math.floor(scaled);
+      var remainder = scaled - rounded;
+      if (remainder > 0.5 || (remainder === 0.5 && rounded % 2 !== 0)) rounded++;
+      // A carry into the next exponent follows naturally from this encoding.
+      var code = rounded < fractionScale ? rounded :
+        (exponent + bias) * fractionScale + rounded - fractionScale;
+      return sign + Math.min(code, finiteOnly ? maxCode : infinityCode);
+    }
+
+    return {
+      buffer: bytes.buffer,
+      bitLength: bitLength,
+      bitOffset: bitOffset,
+      normalize: function () { writeCode(readCode()); },
+      read: function () { return decode(readCode()); },
+      write: function (value) { writeCode(encode(value)); },
+      round: function (value) { return decode(encode(value)); },
+      describe: function () {
+        var code = readCode();
+        var exponent = Math.floor((code % signMask) / fractionScale);
+        var fraction = code % fractionScale;
+        return {
+          sign: code >= signMask,
+          exponent: (exponent === 0 ? 1 : exponent) - bias,
+          fraction: exponent === 0 ? fraction / fractionScale : 1 + fraction / fractionScale
+        };
+      }
+    };
+  }
+
   var fp8E4M3 = createFP8(4, 3, 7, true);
   fp8E4M3.write(Math.PI);
   var fp8E4M3FN = createFP8(4, 3, 7, false);
@@ -850,6 +1002,12 @@ const {Float16Array} = float16;
   fp8E8M0.write(Math.PI);
   var fp8E6M2 = createFP8Scale(2, 48, false);
   fp8E6M2.write(Math.PI);
+  var bf16 = createBinaryFormat(8, 7, 127, false);
+  bf16.write(Math.PI);
+  var tf32 = createBinaryFormat(8, 10, 127, false, 13);
+  tf32.write(Math.PI);
+  var fp4E2M1 = createBinaryFormat(2, 1, 1, true);
+  fp4E2M1.write(Math.PI);
 
   load(new Float16Array([Math.PI]), 5, document.getElementById('input16'), document.getElementById('output16'), document.getElementById('help16'), document.getElementById('hex16'));
   load(new Float32Array([Math.PI]), 8, document.getElementById('input32'), document.getElementById('output32'), document.getElementById('help32'), document.getElementById('hex32'));
@@ -859,6 +1017,9 @@ const {Float16Array} = float16;
   load(fp8E5M2, 5, document.getElementById('inputE5M2'), document.getElementById('outputE5M2'), document.getElementById('helpE5M2'), document.getElementById('hexE5M2'), fp8E5M2);
   load(fp8E8M0, 8, document.getElementById('inputE8M0'), document.getElementById('outputE8M0'), document.getElementById('helpE8M0'), document.getElementById('hexE8M0'), fp8E8M0);
   load(fp8E6M2, 6, document.getElementById('inputE6M2'), document.getElementById('outputE6M2'), document.getElementById('helpE6M2'), document.getElementById('hexE6M2'), fp8E6M2);
+  load(bf16, 8, document.getElementById('inputBF16'), document.getElementById('outputBF16'), document.getElementById('helpBF16'), document.getElementById('hexBF16'), bf16);
+  load(tf32, 8, document.getElementById('inputTF32'), document.getElementById('outputTF32'), document.getElementById('helpTF32'), document.getElementById('hexTF32'), tf32);
+  load(fp4E2M1, 2, document.getElementById('inputE2M1'), document.getElementById('outputE2M1'), document.getElementById('helpE2M1'), document.getElementById('hexE2M1'), fp4E2M1);
 
   document.querySelectorAll('[data-format-toggle]').forEach(function (toggle) {
     toggle.addEventListener('change', function () {
